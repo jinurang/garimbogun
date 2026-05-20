@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>바이러스 퇴치! 예방 영웅 서명패드</title>
+    <!-- 구글 폰트: 귀여운 동화 느낌의 폰트 및 가독성 좋은 폰트 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+    <!-- 테일윈드 CSS 및 아이콘 라이브러리 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: radial-gradient(circle at top, #e0f2fe 0%, #f0fdf4 100%);
+            min-height: 100vh;
+        }
+        .cute-font {
+            font-family: 'Gaegu', sans-serif;
+        }
+        /* 서명 패드 스타일 */
+        canvas {
+            border: 3px dashed #34d399;
+            border-radius: 20px;
+            background-color: #ffffff;
+            cursor: crosshair;
+            touch-action: none; /* 모바일에서 화면이 스크롤되거나 흔들리는 것을 방지 */
+            max-width: 100%; /* 부모 너비를 넘지 않도록 설정 */
+            height: auto;
+        }
+    </style>
+</head>
+<body class="py-6 px-4">
+
+    <!-- 메인 컨테이너 -->
+    <div id="app-container" class="max-w-xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border-4 border-emerald-300">
+        
+        <!-- 상단 헤더: 귀여운 방역 캐릭터 테마 -->
+        <div class="bg-emerald-400 p-6 text-center text-white relative">
+            <div class="absolute -top-3 -left-3 text-5xl opacity-20"><i class="fa-solid fa-shield-virus"></i></div>
+            <div class="absolute -bottom-3 -right-3 text-5xl opacity-20"><i class="fa-solid fa-sparkles"></i></div>
+            
+            <span class="inline-block bg-yellow-300 text-emerald-900 px-4 py-1 rounded-full text-sm font-bold mb-2 shadow">
+                🎖️ 감염병 대응 메타버스 모의훈련
+            </span>
+            <h1 class="text-3xl font-bold cute-font tracking-wide">반짝반짝 예방 영웅 서명패드</h1>
+            <p class="text-sm mt-1 text-emerald-50">퀴즈 통과를 축하해요! 수료증에 멋진 약속 서명을 남겨봐요.</p>
+        </div>
+
+        <!-- 본문 내용 -->
+        <div class="p-6 space-y-6">
+            
+            <!-- 1단계: 이름 입력 -->
+            <div class="space-y-2">
+                <label class="block text-gray-700 font-bold text-lg flex items-center gap-2">
+                    <span class="bg-emerald-100 text-emerald-600 rounded-full w-7 h-7 flex items-center justify-center text-sm font-bold shrink-0">1</span>
+                    멋진 예방 영웅의 이름을 적어주세요!
+                </label>
+                <input type="text" id="hero-name" placeholder="예: 홍길동" 
+                       class="w-full px-4 py-3 border-2 border-emerald-200 rounded-xl focus:outline-none focus:border-emerald-400 text-center text-xl font-bold">
+            </div>
+
+            <!-- 2단계: 서명하기 -->
+            <div class="space-y-2">
+                <label class="block text-gray-700 font-bold text-lg flex items-center justify-between">
+                    <span class="flex items-center gap-2">
+                        <span class="bg-emerald-100 text-emerald-600 rounded-full w-7 h-7 flex items-center justify-center text-sm font-bold shrink-0">2</span>
+                        네모 칸 안에 이름을 멋지게 서명해요!
+                    </span>
+                    <span class="text-xs text-gray-400 font-normal">손가락이나 펜을 사용하세요</span>
+                </label>
+                
+                <!-- 캔버스 패드 영역 -->
+                <div class="flex justify-center bg-emerald-50 p-3 rounded-2xl">
+                    <canvas id="sig-canvas" width="340" height="200"></canvas>
+                </div>
+
+                <!-- 잉크 색깔 선택 및 도구 -->
+                <div class="flex justify-between items-center px-2">
+                    <div class="flex gap-2 items-center">
+                        <span class="text-sm text-gray-500">펜 색깔:</span>
+                        <button onclick="changeColor('#22c55e')" class="w-6 h-6 rounded-full bg-emerald-500 border-2 border-white shadow-sm hover:scale-110 transition"></button>
+                        <button onclick="changeColor('#3b82f6')" class="w-6 h-6 rounded-full bg-blue-500 border-2 border-white shadow-sm hover:scale-110 transition"></button>
+                        <button onclick="changeColor('#ec4899')" class="w-6 h-6 rounded-full bg-pink-500 border-2 border-white shadow-sm hover:scale-110 transition"></button>
+                        <button onclick="changeColor('#0f172a')" class="w-6 h-6 rounded-full bg-slate-900 border-2 border-emerald-400 shadow-sm hover:scale-110 transition"></button>
+                    </div>
+                    <button id="sig-clearBtn" class="text-sm text-red-500 font-bold hover:underline flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-left"></i> 다시 쓸래요!
+                    </button>
+                </div>
+            </div>
+
+            <!-- 약속 확인 문구 -->
+            <div class="bg-amber-50 p-4 rounded-xl border border-amber-200 text-sm text-amber-800 space-y-1">
+                <p class="font-bold">🌟 우리의 약속 수칙 🌟</p>
+                <p>1. 외출 후 손을 비누로 30초 이상 깨끗이 씻기!</p>
+                <p>2. 기침할 때는 옷소매로 코와 입을 꼭 가리기!</p>
+                <p>3. 감염병 진단 받으면 격리기간동안 등교중지!</p>
+            </div>
+
+            <!-- 3단계: 완료 및 수료증 만들기 버튼 -->
+            <button id="sig-submitBtn" class="w-full bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-bold py-4 rounded-2xl text-xl shadow-lg hover:shadow-emerald-200 transition duration-150 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-award"></i> 수료증 발급 및 저장하기
+            </button>
+
+        </div>
+    </div>
+
+    <!-- 숨겨진 보이지 않는 캔버스 (수료증 최종 렌더링용) -->
+    <canvas id="cert-canvas" width="800" height="560" class="hidden"></canvas>
+
+    <!-- 커스텀 경고 메시지 창 (기본 시스템 alert 대용) -->
+    <div id="alert-modal" class="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-xl border-4 border-emerald-300 animate-bounce-short">
+            <div class="text-amber-400 text-5xl">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+            <h3 id="alert-title" class="text-xl font-bold text-slate-800 cute-font">확인해 주세요!</h3>
+            <p id="alert-message" class="text-gray-600 text-sm font-medium leading-relaxed"></p>
+            <button onclick="closeAlert()" class="w-full bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-bold py-3 rounded-xl transition">
+                확인
+            </button>
+        </div>
+    </div>
+
+    <!-- 수료증 미리보기 및 다운로드 모달 창 -->
+    <div id="modal" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 text-center space-y-4 shadow-2xl border-4 border-yellow-300">
+            <h2 class="text-3xl font-bold text-emerald-600 cute-font">🎉 예방 영웅 탄생! 🎉</h2>
+            <p class="text-gray-600 text-sm">아래의 최종 수료증 이미지가 생성되었습니다!</p>
+            
+            <!-- 합성된 수료증 이미지 미리보기 -->
+            <div class="border-4 border-emerald-100 rounded-2xl overflow-hidden bg-slate-100">
+                <img id="cert-preview" src="" alt="수료증 미리보기" class="w-full h-auto">
+            </div>
+
+            <!-- 스마트폰 환경 대응 안내선 추가 -->
+            <div class="bg-amber-50 p-3 rounded-xl text-xs text-amber-800 font-semibold space-y-1">
+                <p>📢 자동으로 저장되지 않았다면?</p>
+                <p class="font-normal text-[11px] text-gray-600">스마트폰이나 태블릿에서는 위의 수료증 그림을 <span class="text-amber-600 font-bold">1~2초간 길게 터치한 후 [이미지 저장]</span> 또는 <span class="text-amber-600 font-bold">[사진에 추가]</span>를 눌러 직접 저장할 수 있어요!</p>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="closeModal()" class="flex-1 bg-gray-200 text-gray-700 font-bold py-3 rounded-xl hover:bg-gray-300 text-sm">
+                    다시 만들기
+                </button>
+                <button id="close-modal-btn" class="flex-1 bg-emerald-500 text-white font-bold py-3 rounded-xl hover:bg-emerald-600 shadow-md text-sm">
+                    확인 (새로 시작하기)
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const canvas = document.getElementById("sig-canvas");
+        const ctx = canvas.getContext("2d");
+        
+        // 펜 선 스타일 초기화
+        let currentColor = "#0f172a";
+        ctx.strokeStyle = currentColor;
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        let drawing = false;
+        let lastPos = { x: 0, y: 0 };
+
+        // 컬러 변경 함수
+        function changeColor(color) {
+            currentColor = color;
+            ctx.strokeStyle = color;
+        }
+
+        // 터치 및 마우스 좌표 계산기 (화면 크기 축소 시 스케일 비율 계산을 통해 좌표 어긋남을 완벽 해결!)
+        function getEventPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            let clientX, clientY;
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            
+            // 캔버스 자체 크기와 실제 화면에 렌더링된 CSS 크기 간의 비율 계산 (스케일 보정)
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        // 그리기 로직
+        function startDrawing(e) {
+            drawing = true;
+            lastPos = getEventPos(e);
+        }
+
+        function draw(e) {
+            if (!drawing) return;
+            e.preventDefault(); // 모바일 화면 밀림 스크롤 방지
+            const currentPos = getEventPos(e);
+            
+            ctx.beginPath();
+            ctx.moveTo(lastPos.x, lastPos.y);
+            ctx.lineTo(currentPos.x, currentPos.y);
+            ctx.stroke();
+            
+            lastPos = currentPos;
+        }
+
+        function stopDrawing() {
+            drawing = false;
+        }
+
+        // 이벤트 리스너 등록 (PC 마우스)
+        canvas.addEventListener("mousedown", startDrawing);
+        canvas.addEventListener("mousemove", draw);
+        window.addEventListener("mouseup", stopDrawing);
+
+        // 이벤트 리스너 등록 (태블릿, 스마트폰 터치)
+        canvas.addEventListener("touchstart", startDrawing, { passive: false });
+        canvas.addEventListener("touchmove", draw, { passive: false });
+        window.addEventListener("touchend", stopDrawing);
+
+        // 다시 쓰기(지우기) 버튼
+        document.getElementById("sig-clearBtn").addEventListener("click", function() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+
+        // 커스텀 알림 팝업 제어 함수 (alert() 대체)
+        function showAlert(title, message) {
+            document.getElementById("alert-title").innerText = title;
+            document.getElementById("alert-message").innerText = message;
+            document.getElementById("alert-modal").classList.remove("hidden");
+        }
+        function closeAlert() {
+            document.getElementById("alert-modal").classList.add("hidden");
+        }
+
+        // 닫기 모달
+        function closeModal() {
+            document.getElementById("modal").classList.add("hidden");
+        }
+
+        // 프로그램 초기화 (다음 아이를 위한 신속 리셋 세팅)
+        function resetApp() {
+            closeModal();
+            document.getElementById("hero-name").value = "";
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // 완료 및 수료증 이미지 굽기 (머지 캔버스)
+        document.getElementById("sig-submitBtn").addEventListener("click", function() {
+            const heroName = document.getElementById("hero-name").value.trim();
+            if (!heroName) {
+                showAlert("이름을 입력해 주세요! 😊", "수료증에 기록할 우리 예방 영웅의 이름을 먼저 적어주세요.");
+                document.getElementById("hero-name").focus();
+                return;
+            }
+
+            // 서명이 비어있는지 확인 (지능형 간이 판별)
+            const blankBuffer = document.createElement('canvas');
+            blankBuffer.width = canvas.width;
+            blankBuffer.height = canvas.height;
+            if (canvas.toDataURL() === blankBuffer.toDataURL()) {
+                showAlert("서명이 보이지 않아요! ✍️", "네모 칸 안에 손가락이나 펜으로 멋진 약속 서명을 해주세요.");
+                return;
+            }
+
+            // 숨겨진 최종 수료증 캔버스 불러오기
+            const certCanvas = document.getElementById("cert-canvas");
+            const cCtx = certCanvas.getContext("2d");
+
+            // 1. 수료증 배경 그리기
+            cCtx.fillStyle = "#ffffff";
+            cCtx.fillRect(0, 0, certCanvas.width, certCanvas.height);
+
+            // 알록달록 테두리 선
+            cCtx.lineWidth = 14;
+            cCtx.strokeStyle = "#34d399"; // 에메랄드 테두리
+            cCtx.strokeRect(20, 20, certCanvas.width - 40, certCanvas.height - 40);
+
+            cCtx.lineWidth = 4;
+            cCtx.strokeStyle = "#fbbf24"; // 노란색 내선
+            cCtx.strokeRect(32, 32, certCanvas.width - 64, certCanvas.height - 64);
+
+            // 2. 타이틀 장식 일러스트 (아이콘 형태 직접 드로잉)
+            // 상단 금메달 리본 그리기
+            cCtx.fillStyle = "#fbbf24"; // Gold
+            cCtx.beginPath();
+            cCtx.arc(400, 90, 45, 0, Math.PI * 2);
+            cCtx.fill();
+
+            cCtx.fillStyle = "#ef4444"; // Red Ribbon Left
+            cCtx.beginPath();
+            cCtx.moveTo(375, 120);
+            cCtx.lineTo(360, 190);
+            cCtx.lineTo(385, 175);
+            cCtx.lineTo(395, 133);
+            cCtx.fill();
+
+            cCtx.fillStyle = "#ef4444"; // Red Ribbon Right
+            cCtx.beginPath();
+            cCtx.moveTo(425, 120);
+            cCtx.lineTo(440, 190);
+            cCtx.lineTo(415, 175);
+            cCtx.lineTo(405, 133);
+            cCtx.fill();
+
+            // 리본 위 별장식
+            cCtx.fillStyle = "#ffffff";
+            cCtx.font = "bold 40px 'Noto Sans KR'";
+            cCtx.textAlign = "center";
+            cCtx.fillText("★", 400, 105);
+
+            // 3. 텍스트 정보 입력
+            cCtx.fillStyle = "#0f766e"; // 깊은 청록색
+            cCtx.font = "bold 42px 'Gaegu', 'Noto Sans KR'";
+            cCtx.fillText("예 방 영 웅 수 료 증", 400, 240);
+
+            cCtx.fillStyle = "#1e293b"; // 어두운 회색
+            cCtx.font = "bold 26px 'Noto Sans KR'";
+            cCtx.fillText(`이름: ${heroName}`, 400, 300);
+
+            cCtx.fillStyle = "#475569";
+            cCtx.font = "20px 'Noto Sans KR'";
+            cCtx.fillText("위 사람은 감염병 예방 교육 퀴즈를 훌륭하게 클리어하고,", 400, 350);
+            cCtx.fillText("손 씻기와 기침 예절을 철저히 지키기로 약속하였으므로", 400, 380);
+            cCtx.fillText("자랑스러운 '어린이 예방 영웅'으로 임명합니다.", 400, 410);
+
+            // 4. 서명 얹기 (아이들이 서명한 캔버스를 이미지 삼아 합성)
+            cCtx.fillStyle = "#64748b";
+            cCtx.font = "bold 18px 'Noto Sans KR'";
+            cCtx.textAlign = "right";
+            cCtx.fillText("서명: ", 500, 480);
+
+            // 서명 캔버스를 축소하여 수료증 서명 칸에 맞게 그려줌
+            cCtx.drawImage(canvas, 480, 420, 150, 88);
+
+            // 수료 날짜 기록
+            const today = new Date();
+            const dateString = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
+            cCtx.fillStyle = "#94a3b8";
+            cCtx.font = "16px 'Noto Sans KR'";
+            cCtx.textAlign = "center";
+            cCtx.fillText(dateString, 400, 520);
+
+            // 5. 이미지 데이터 URL 추출
+            const finalDataUrl = certCanvas.toDataURL("image/png");
+            
+            // 6. 다운로드 자동 시도 (PC 및 일부 환경용)
+            try {
+                const downloadLink = document.createElement('a');
+                downloadLink.download = `예방영웅수료증_${heroName}.png`;
+                downloadLink.href = finalDataUrl;
+                downloadLink.click();
+            } catch (e) {
+                console.log("자동 다운로드가 지원되지 않는 기기 환경입니다.");
+            }
+
+            // 7. 모달 미리보기 창 오픈
+            document.getElementById("cert-preview").src = finalDataUrl;
+            document.getElementById("modal").classList.remove("hidden");
+
+            // 확인 및 새로 시작하기 버튼 기능 연결
+            document.getElementById("close-modal-btn").onclick = function() {
+                resetApp();
+            };
+        });
+    </script>
+</body>
+</html>
